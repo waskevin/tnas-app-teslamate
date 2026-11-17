@@ -1,9 +1,6 @@
 services:
   teslamate:
-    image: 
-teslamate/teslamate
-:
-4.4
+    image: teslamate/teslamate:4.4
     restart: unless-stopped
     environment:
       TZ: Asia/Shanghai
