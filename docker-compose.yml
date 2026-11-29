@@ -4,3 +4,53 @@ services:
     restart: unless-stopped
     environment:
       TZ: Asia/Shanghai
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-teslamate-encryption-key-change-before-public-use}
+      DATABASE_USER: teslamate
+      DATABASE_PASS: ${DATABASE_PASS:-teslamate-db-password}
+      DATABASE_NAME: teslamate
+      DATABASE_HOST: database
+      MQTT_HOST: mosquitto
+    ports:
+      - "10160:4000"
+    volumes:
+      - teslamate_import:/opt/app/import
+    cap_drop:
+      - ALL
+    depends_on:
+      - database
+      - mosquitto
+  database:
+    image: postgres:16.7
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: teslamate
+      POSTGRES_PASSWORD: ${DATABASE_PASS:-teslamate-db-password}
+      POSTGRES_DB: teslamate
+    volumes:
+      - teslamate_db:/var/lib/postgresql/data
+  grafana:
+    image: teslamate/grafana:latest
+    restart: unless-stopped
+    environment:
+      DATABASE_USER: teslamate
+      DATABASE_PASS: ${DATABASE_PASS:-teslamate-db-password}
+      DATABASE_NAME: teslamate
+      DATABASE_HOST: database
+    depends_on:
+      - database
+    volumes:
+      - teslamate_grafana:/var/lib/grafana
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    command: mosquitto -c /mosquitto-no-auth.conf
+    volumes:
+      - mosquitto_conf:/mosquitto/config
+      - mosquitto_data:/mosquitto/data
+
+volumes:
+  teslamate_import:
+  teslamate_db:
+  teslamate_grafana:
+  mosquitto_conf:
+  mosquitto_data:

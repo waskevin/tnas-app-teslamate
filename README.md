@@ -19,17 +19,18 @@ TeslaMate 是一个可在自有 NAS 上运行的容器应用。
 
 镜像版本固定为 4.4，不使用 latest。发布前应分别在 amd64 与 arm64 节点完成镜像拉取和启动检查。
 
-## Docker 运行示例
+## Docker Compose 运行示例
 
 ```bash
-docker run -d --name teslamate --restart unless-stopped -e TZ=Asia/Shanghai teslamate/teslamate:4.4
+docker compose up -d
 ```
 
-如应用提供 Web UI，请根据上游文档和镜像暴露端口配置 TOS 应用端口映射；不要直接复用系统保留端口。数据目录应映射到 NAS 应用数据目录，以便升级和备份。
+官方部署包含 TeslaMate、PostgreSQL、Grafana 和 Mosquitto；TeslaMate 监听 4000，TOS 映射为 10160。Grafana 保持在 Compose 内网，避免额外暴露端口。
 
 ## 配置与数据
 
-- 配置项以官方镜像文档为准。
+- `teslamate_import`、`teslamate_db`、`teslamate_grafana`、`mosquitto_conf` 和 `mosquitto_data` named volumes 持久化数据。
+- `ENCRYPTION_KEY` 和 `DATABASE_PASS` 可通过环境变量覆盖，示例值不应直接用于公网生产。
 - 不在仓库、镜像或 compose 文件中写入密码、令牌和私钥。
 - 数据卷使用持久化目录，卸载时按用户选择保留或删除。
 
