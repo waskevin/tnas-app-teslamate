@@ -46,7 +46,6 @@ docker compose up -d
 - 上游：https://github.com/teslamate-org/teslamate
 - 镜像：https://hub.docker.com/r/teslamate/teslamate
 
-
 ## 仓库文件
 
 - README.md：项目说明与双架构部署说明。
